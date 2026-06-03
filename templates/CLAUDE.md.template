@@ -1,0 +1,29 @@
+# ${PROJECT_NAME}
+
+This file provides guidance to Claude Code when working in this repository.
+
+## What This Is
+
+${PROJECT_NAME} is a project owned by `${GITHUB_REPO}`.
+
+## Project Automation
+
+- Jira project key: `${JIRA_PROJECT}`
+- Atlassian site: `${ATLASSIAN_SITE_NAME}`
+- Active MCP config: `.mcp.json`
+- Example environment file: `.env.example`
+
+## Commands
+
+Add project-specific install, build, lint, test, and run commands here after the application stack is selected.
+
+## ContextRelay Collaboration
+
+Use ContextRelay when:
+
+- You are blocked or uncertain.
+- Another agent is better suited for the task.
+- You need a second review before finalizing.
+- You want implementation help, test help, debugging help, or architecture review.
+
+Git write operations should be handled only by the current coordinator agent or the human. Non-coordinator agents should use read-only git commands and hand off git-sensitive work to the coordinator.

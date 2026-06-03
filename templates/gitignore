@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.mcp.json
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+node_modules/
+.next/
+dist/
+.contextrelay
+.engram/
