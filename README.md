@@ -102,6 +102,22 @@ How it works:
 
 Browse a source first with `--list-skills --skill-source <spec>`.
 
+## Plugin marketplaces (optional)
+
+Pass `--marketplace` to declare Claude Code plugin marketplaces in the scaffolded `.claude/settings.json` (opt-in; omitted by default):
+
+- `claude-plugins-official` → `anthropics/claude-plugins-official` — Anthropic's official, curated marketplace.
+- `claude-code-plugins` → `anthropics/claude-code` — backs the plugins already listed in `enabledPlugins`.
+
+```bash
+npx github:proofofwork-agency/project-bootstrap \
+  --project-name "Example Project" --jira-project EX \
+  --atlassian-site example-site --github-repo your-org/example-project \
+  --marketplace
+```
+
+Declaring a marketplace does **not** install anything automatically — Claude Code prompts each teammate to trust and install after they trust the repo. Enable specific plugins yourself via `enabledPlugins` (e.g. `"github@claude-plugins-official": true`).
+
 ## Optional Global Install
 
 Install once if you prefer a local command:

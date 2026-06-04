@@ -25,6 +25,7 @@ try {
   await testListSkillsSkipsBrokenSymlinks();
   await testSkillSourceRejectsLeadingDashSpec();
   await testSkillSourceRejectsLeadingDashRef();
+  await testMarketplaceWiring();
   if (process.env.RUN_NETWORK_TESTS === "1") {
     await testListSkillsAnthropicNetwork();
   }
@@ -65,6 +66,40 @@ async function testBaseScaffold() {
   assert.ok(
     !existsSync(path.join(targetDir, ".agents")),
     "default scaffold should not write Codex skills",
+  );
+
+  const settings = await readJson(path.join(targetDir, ".claude", "settings.json"));
+  assert.ok(
+    !settings.extraKnownMarketplaces,
+    "default scaffold should not declare marketplaces",
+  );
+}
+
+async function testMarketplaceWiring() {
+  const targetDir = await makeTarget("marketplace");
+  const result = runBootstrap(targetDir, ["--marketplace"]);
+  assertSuccess(result);
+
+  const settings = await readJson(path.join(targetDir, ".claude", "settings.json"));
+  assert.ok(
+    settings.extraKnownMarketplaces?.["claude-plugins-official"],
+    "--marketplace should declare claude-plugins-official",
+  );
+  assert.equal(
+    settings.extraKnownMarketplaces["claude-code-plugins"].source.repo,
+    "anthropics/claude-code",
+  );
+  assert.ok(
+    settings.enabledPlugins["security-guidance@claude-code-plugins"],
+    "existing enabledPlugins should be preserved",
+  );
+
+  const manifest = await readJson(
+    path.join(targetDir, ".claude", ".bootstrap-manifest.json"),
+  );
+  assert.deepEqual(
+    [...manifest.marketplaces].sort(),
+    ["claude-code-plugins", "claude-plugins-official"],
   );
 }
 

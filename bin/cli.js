@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const execFileAsync = promisify(execFile);
 
-const usage = `Usage: pow-bootstrap [--force] [--project-name NAME] [--jira-project KEY] [--atlassian-site NAME] [--github-repo OWNER/REPO] [--detect] [--pack NAME] [--profile NAME] [--list-packs] [--skill-source SPEC] [--skill NAME] [--agents LIST] [--list-skills] [--allow-nonfree]
+const usage = `Usage: pow-bootstrap [--force] [--project-name NAME] [--jira-project KEY] [--atlassian-site NAME] [--github-repo OWNER/REPO] [--detect] [--pack NAME] [--profile NAME] [--list-packs] [--skill-source SPEC] [--skill NAME] [--agents LIST] [--list-skills] [--allow-nonfree] [--marketplace]
 
 Scaffolds Claude project automation, MCP templates, environment examples, and a starter CLAUDE.md into the current directory.
 Existing target files are not overwritten unless --force is passed.`;
@@ -27,6 +27,16 @@ const allowedSkillLicenses = [
 const agentSkillDirs = {
   claude: [".claude", "skills"],
   codex: [".agents", "skills"],
+};
+const marketplacePatch = {
+  extraKnownMarketplaces: {
+    "claude-plugins-official": {
+      source: { source: "github", repo: "anthropics/claude-plugins-official" },
+    },
+    "claude-code-plugins": {
+      source: { source: "github", repo: "anthropics/claude-code" },
+    },
+  },
 };
 
 const requiredInputs = [
@@ -51,6 +61,7 @@ async function main() {
     allowNonfree: false,
     listPacks: false,
     listSkills: false,
+    marketplace: false,
     packs: [],
     profile: "",
     skillSource: defaultSkillSource,
@@ -148,7 +159,11 @@ async function main() {
     await installSelectedSkills(skillSelection, targetDir);
   }
 
-  if (packFeatureEngaged || skillFeatureEngaged) {
+  if (options.marketplace) {
+    await applyMarketplaceConfig(path.join(targetDir, ".claude", "settings.json"));
+  }
+
+  if (packFeatureEngaged || skillFeatureEngaged || options.marketplace) {
     await writeBootstrapManifest(
       path.join(targetDir, ".claude", ".bootstrap-manifest.json"),
       options,
@@ -194,6 +209,11 @@ async function main() {
   } else if (skillFeatureEngaged) {
     console.log("External skill feature engaged; no skills installed.");
   }
+  if (options.marketplace) {
+    console.log(
+      `Marketplaces declared in .claude/settings.json: ${Object.keys(marketplacePatch.extraKnownMarketplaces).join(", ")}.`,
+    );
+  }
 
   console.log(`Scaffold complete for ${options.values.PROJECT_NAME}.
 
@@ -230,6 +250,11 @@ function parseArgs(args, options) {
 
     if (arg === "--allow-nonfree") {
       options.allowNonfree = true;
+      continue;
+    }
+
+    if (arg === "--marketplace") {
+      options.marketplace = true;
       continue;
     }
 
@@ -1086,6 +1111,12 @@ function validateSkillName(skillName) {
   }
 }
 
+async function applyMarketplaceConfig(settingsPath) {
+  const settings = JSON.parse(await fs.readFile(settingsPath, "utf8"));
+  mergeSettings(settings, marketplacePatch);
+  await fs.writeFile(settingsPath, `${JSON.stringify(settings, null, 2)}\n`, "utf8");
+}
+
 async function writeBootstrapManifest(
   manifestPath,
   options,
@@ -1124,6 +1155,9 @@ async function writeBootstrapManifest(
       installedInto: skill.installedInto,
       license: skill.license.value,
     })),
+    marketplaces: options.marketplace
+      ? Object.keys(marketplacePatch.extraKnownMarketplaces)
+      : [],
   };
 
   await fs.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
