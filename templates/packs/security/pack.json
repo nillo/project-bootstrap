@@ -1,0 +1,16 @@
+{
+  "name": "security",
+  "description": "Baseline security review guidance and audit permissions.",
+  "provides": ["security-docs", "security-permissions"],
+  "settingsPatch": {
+    "permissions": {
+      "allow": [
+        "Bash(npm audit *)",
+        "Bash(pnpm audit *)"
+      ]
+    },
+    "enabledPlugins": {
+      "security-guidance@claude-code-plugins": true
+    }
+  }
+}

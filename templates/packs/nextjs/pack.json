@@ -1,0 +1,5 @@
+{
+  "name": "nextjs",
+  "description": "Next.js project guidance for routing, rendering, and verification.",
+  "provides": ["nextjs-skill", "nextjs-docs"]
+}

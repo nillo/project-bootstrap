@@ -1,0 +1,37 @@
+{
+  "profiles": {
+    "minimal": {
+      "description": "Base scaffold only. No optional packs.",
+      "detect": false,
+      "packs": []
+    },
+    "nextjs": {
+      "description": "Base scaffold plus Next.js project guidance.",
+      "packs": ["nextjs", "security"]
+    }
+  },
+  "packs": [
+    {
+      "pack": "security",
+      "description": "Always add baseline security review guidance and permissions.",
+      "when": {
+        "always": true
+      }
+    },
+    {
+      "pack": "nextjs",
+      "description": "Add Next.js-specific project guidance when a Next.js app is detected.",
+      "when": {
+        "anyDep": ["next"],
+        "anyFile": [
+          "next.config.js",
+          "next.config.mjs",
+          "next.config.ts",
+          "next.config.cjs",
+          "app/**/page.*",
+          "pages/**"
+        ]
+      }
+    }
+  ]
+}

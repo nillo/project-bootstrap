@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Legacy compatibility entrypoint. The supported CLI path is bin/cli.js.
+# Legacy static compatibility entrypoint. The supported Node CLI path is bin/cli.js
+# and is the only entrypoint with optional pack/profile support.
 set -euo pipefail
 
 FORCE=0
