@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const execFileAsync = promisify(execFile);
 
-const usage = `Usage: pow-bootstrap [--force] [--project-name NAME] [--jira-project KEY] [--atlassian-site NAME] [--github-repo OWNER/REPO] [--detect] [--pack NAME] [--profile NAME] [--list-packs] [--skill-source SPEC] [--skill NAME] [--agents LIST] [--list-skills] [--allow-nonfree] [--marketplace]
+const usage = `Usage: pow-bootstrap [--force] [--project-name NAME] [--jira-project KEY] [--atlassian-site NAME] [--github-repo OWNER/REPO] [--detect] [--pack NAME] [--profile NAME] [--list-packs] [--skill-source SPEC] [--skill NAME] [--agents LIST] [--list-skills] [--allow-nonfree] [--marketplace] [--agents-md]
 
 Scaffolds Claude project automation, MCP templates, environment examples, and a starter CLAUDE.md into the current directory.
 Existing target files are not overwritten unless --force is passed.`;
@@ -57,6 +57,7 @@ async function main() {
   const options = {
     detect: false,
     force: false,
+    agentsMd: false,
     agents: [...defaultSkillAgents],
     allowNonfree: false,
     listPacks: false,
@@ -122,6 +123,9 @@ async function main() {
   ];
   if (skillFeatureEngaged && options.agents.includes("codex")) {
     targets.push(path.join(targetDir, ".agents"));
+  }
+  if (options.agentsMd) {
+    targets.push(path.join(targetDir, "AGENTS.md"));
   }
 
   if (options.force) {
@@ -193,6 +197,13 @@ async function main() {
     path.join(targetDir, "CLAUDE.md"),
     options.values,
   );
+  if (options.agentsMd) {
+    await renderFile(
+      path.join(templatesDir, "AGENTS.md.template"),
+      path.join(targetDir, "AGENTS.md"),
+      options.values,
+    );
+  }
 
   const packSummary = formatPackSummary(selection.packs);
   if (packSummary) {
@@ -213,6 +224,9 @@ async function main() {
     console.log(
       `Marketplaces declared in .claude/settings.json: ${Object.keys(marketplacePatch.extraKnownMarketplaces).join(", ")}.`,
     );
+  }
+  if (options.agentsMd) {
+    console.log("Wrote AGENTS.md (Codex project instructions).");
   }
 
   console.log(`Scaffold complete for ${options.values.PROJECT_NAME}.
@@ -255,6 +269,11 @@ function parseArgs(args, options) {
 
     if (arg === "--marketplace") {
       options.marketplace = true;
+      continue;
+    }
+
+    if (arg === "--agents-md") {
+      options.agentsMd = true;
       continue;
     }
 

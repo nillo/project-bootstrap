@@ -118,6 +118,17 @@ npx github:proofofwork-agency/project-bootstrap \
 
 Declaring a marketplace does **not** install anything automatically — Claude Code prompts each teammate to trust and install after they trust the repo. Enable specific plugins yourself via `enabledPlugins` (e.g. `"github@claude-plugins-official": true`).
 
+## Codex instructions (optional)
+
+Pass `--agents-md` to also scaffold an `AGENTS.md` — the Codex (and other AGENTS.md-aware tools) analog of `CLAUDE.md`, carrying the same project context. Opt-in; omitted by default.
+
+```bash
+npx github:proofofwork-agency/project-bootstrap \
+  --project-name "Example Project" --jira-project EX \
+  --atlassian-site example-site --github-repo your-org/example-project \
+  --agents-md
+```
+
 ## Optional Global Install
 
 Install once if you prefer a local command:

@@ -26,6 +26,7 @@ try {
   await testSkillSourceRejectsLeadingDashSpec();
   await testSkillSourceRejectsLeadingDashRef();
   await testMarketplaceWiring();
+  await testAgentsMd();
   if (process.env.RUN_NETWORK_TESTS === "1") {
     await testListSkillsAnthropicNetwork();
   }
@@ -73,6 +74,10 @@ async function testBaseScaffold() {
     !settings.extraKnownMarketplaces,
     "default scaffold should not declare marketplaces",
   );
+  assert.ok(
+    !existsSync(path.join(targetDir, "AGENTS.md")),
+    "default scaffold should not write AGENTS.md",
+  );
 }
 
 async function testMarketplaceWiring() {
@@ -101,6 +106,20 @@ async function testMarketplaceWiring() {
     [...manifest.marketplaces].sort(),
     ["claude-code-plugins", "claude-plugins-official"],
   );
+}
+
+async function testAgentsMd() {
+  const targetDir = await makeTarget("agents-md");
+  const result = runBootstrap(targetDir, ["--agents-md"]);
+  assertSuccess(result);
+
+  assert.ok(
+    existsSync(path.join(targetDir, "AGENTS.md")),
+    "AGENTS.md should be written",
+  );
+  const agentsMd = await readFile(path.join(targetDir, "AGENTS.md"), "utf8");
+  assert.match(agentsMd, /Smoke Test Project/);
+  assert.doesNotMatch(agentsMd, /\$\{PROJECT_NAME\}/);
 }
 
 async function testAutoDetectsNextjsAndSecurityPacks() {
