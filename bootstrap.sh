@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Legacy compatibility entrypoint. The supported CLI path is bin/cli.js.
 set -euo pipefail
 
 FORCE=0
